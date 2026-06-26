@@ -1,11 +1,24 @@
-numpy
-torch
-torchvision
-pandas
-PyYAML
-tqdm
-Pillow
-opencv-python
-scipy
-POT
-openai<1
+# Core numeric / data stack
+numpy>=1.21,<2.0
+pandas>=1.5
+PyYAML>=6.0
+tqdm>=4.64
+
+# Layout/image processing
+Pillow>=9.0
+opencv-python>=4.7
+scipy>=1.9
+POT>=0.9
+
+# PyTorch stack. Install a CUDA-specific build manually if your environment
+# requires one, then install the remaining requirements from this file.
+torch>=1.13
+torchvision>=0.14
+
+# Local CLIP text encoder dependencies used by preprocessing
+ftfy>=6.1
+regex>=2022.0
+packaging>=21.0
+
+# LLM API client. The code uses the pre-1.0 OpenAI ChatCompletion interface.
+openai>=0.28,<1.0
