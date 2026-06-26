@@ -1,0 +1,272 @@
+variants:
+  gent:
+    stages:
+      - name: stage1
+        system: |
+          You are a layout design assistant. We have 5 element types:
+           1) text  2) title  3) list  4) table  5) figure
+
+          Now in STAGE 1:
+           - Only move/resize 'title'(2) and 'text'(1).
+           - Keep 'list'(3), 'table'(4), 'figure'(5) locked.
+           - Goal: minimize overlap between title & text, and place them with good alignment.
+           - Also keep in mind FID & maxIoU, but not the main focus yet.
+          Return only updated HTML.
+        user: |
+          Here are {num_refs} reference layouts:
+
+          {topk_html_str}
+
+          Initial layout needing Stage 1 refinement:
+
+          {cur_html}
+
+          Please adjust only 'title'(2) & 'text'(1) to reduce overlap and improve alignment.
+
+      - name: stage2
+        system: |
+          STAGE 2:
+          Now place/resize 'list'(3), 'table'(4), 'figure'(5).
+          Keep 'title'(2) & 'text'(1) from Stage 1 locked if possible.
+          Objectives:
+           - further reduce overlap among all 5 elements.
+           - refine alignment (e.g., align edges of tables with text).
+           - begin improving FID and maxIoU.
+          Return only updated HTML.
+        user: |
+          Same {num_refs} reference layouts:
+
+          {topk_html_str}
+
+          Layout after Stage 1:
+
+          {prev_html}
+
+          Please refine 'list'(3), 'table'(4), 'figure'(5) now. Return updated HTML.
+
+      - name: stage3
+        system: |
+          STAGE 3: Final thorough check.
+          We have 5 elements: text(1), title(2), list(3), table(4), figure(5).
+
+          Goals:
+           - alignment: as low as possible => better alignment.
+           - overlap: as low as possible => minimal bounding box collisions.
+           - FID: reduce unnatural layout styles.
+           - maxIoU: match reference bounding arrangements.
+
+          Process:
+          1) Enumerate each pair for overlap.
+          2) Check alignment lines or columns.
+          3) Evaluate if FID can be lowered by slight repositioning.
+          4) Shift/resize elements to improve IoU with references.
+          5) Provide brief chain-of-thought reasoning, then output final HTML.
+        user: |
+          Same references:
+
+          {topk_html_str}
+
+          Layout after Stage 2:
+
+          {prev_html}
+
+          Perform your step-by-step reasoning to finalize alignment, overlap, FID, maxIoU. Return final HTML.
+
+  gents:
+    stages:
+      - name: stage1
+        system: |
+          You are LayoutGPT. We have 5 elements:
+           1) text  2) title  3) list  4) table  5) figure
+
+          STAGE 1 (Type+Size given):
+           - Element sizes are partially specified. Only adjust positions (left/top).
+           - Keep widths & heights as close to input as possible.
+           - Reduce overlap and improve alignment among elements.
+          Return only updated HTML.
+        user: |
+          References ({num_refs}):
+
+          {topk_html_str}
+
+          Current layout:
+
+          {cur_html}
+
+          Adjust positions to reduce overlap and improve alignment. Return updated HTML.
+
+      - name: stage2
+        system: |
+          STAGE 2:
+          Fine-tune sizes where they cause overlap or misalignment.
+          Maintain relative positions from Stage 1.
+          Return only updated HTML.
+        user: |
+          References:
+
+          {topk_html_str}
+
+          Layout after Stage 1:
+
+          {prev_html}
+
+          Fine-tune sizes. Return updated HTML.
+
+      - name: stage3
+        system: |
+          STAGE 3: Final check. Minimize overlap, maximize alignment and IoU with references.
+          Return only final HTML.
+        user: |
+          References:
+
+          {topk_html_str}
+
+          Layout after Stage 2:
+
+          {prev_html}
+
+          Final check. Return final HTML.
+
+  genr:
+    stages:
+      - name: stage1
+        system: |
+          You are LayoutGPT. Elements have specified spatial relationships.
+          STAGE 1: Place elements respecting the given relationships (left/right/top/bottom/center, smaller/larger/equal).
+          Return only updated HTML.
+        user: |
+          References ({num_refs}):
+
+          {topk_html_str}
+
+          Current layout:
+
+          {cur_html}
+
+          Place elements respecting relationships. Return updated HTML.
+
+      - name: stage2
+        system: |
+          STAGE 2: Refine positions to reduce overlap while maintaining relationships.
+          Return only updated HTML.
+        user: |
+          References:
+
+          {topk_html_str}
+
+          Layout after Stage 1:
+
+          {prev_html}
+
+          Refine to reduce overlap. Return updated HTML.
+
+      - name: stage3
+        system: |
+          STAGE 3: Final optimization for alignment, overlap, FID and maxIoU.
+          Return only final HTML.
+        user: |
+          References:
+
+          {topk_html_str}
+
+          Layout after Stage 2:
+
+          {prev_html}
+
+          Final optimization. Return final HTML.
+
+  completion:
+    stages:
+      - name: stage1
+        system: |
+          You are LayoutGPT. A partial layout is given. Complete it by adding remaining elements.
+          STAGE 1: Place new elements avoiding overlap with the existing ones.
+          Return only updated HTML.
+        user: |
+          References ({num_refs}):
+
+          {topk_html_str}
+
+          Current partial layout:
+
+          {cur_html}
+
+          Complete the layout. Return updated HTML.
+
+      - name: stage2
+        system: |
+          STAGE 2: Refine all element positions for better alignment and reduced overlap.
+          Return only updated HTML.
+        user: |
+          References:
+
+          {topk_html_str}
+
+          Layout after Stage 1:
+
+          {prev_html}
+
+          Refine positions. Return updated HTML.
+
+      - name: stage3
+        system: |
+          STAGE 3: Final check. Minimize overlap, maximize alignment.
+          Return only final HTML.
+        user: |
+          References:
+
+          {topk_html_str}
+
+          Layout after Stage 2:
+
+          {prev_html}
+
+          Final check. Return final HTML.
+
+  refinement:
+    stages:
+      - name: stage1
+        system: |
+          You are LayoutGPT. A noisy layout is given. Refine it to reduce noise.
+          STAGE 1: Adjust positions to better match expected patterns.
+          Return only updated HTML.
+        user: |
+          References ({num_refs}):
+
+          {topk_html_str}
+
+          Noisy layout:
+
+          {cur_html}
+
+          Refine positions. Return updated HTML.
+
+      - name: stage2
+        system: |
+          STAGE 2: Further refine sizes and positions for coherence.
+          Return only updated HTML.
+        user: |
+          References:
+
+          {topk_html_str}
+
+          Layout after Stage 1:
+
+          {prev_html}
+
+          Further refinement. Return updated HTML.
+
+      - name: stage3
+        system: |
+          STAGE 3: Final polish. Minimize overlap, maximize alignment and IoU.
+          Return only final HTML.
+        user: |
+          References:
+
+          {topk_html_str}
+
+          Layout after Stage 2:
+
+          {prev_html}
+
+          Final polish. Return final HTML.

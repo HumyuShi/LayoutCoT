@@ -1,0 +1,11 @@
+numpy
+torch
+torchvision
+pandas
+PyYAML
+tqdm
+Pillow
+opencv-python
+scipy
+POT
+openai<1

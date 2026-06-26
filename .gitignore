@@ -1,0 +1,29 @@
+# Local credentials and environments
+.env
+.venv/
+.env.*
+!.env.example
+
+# Python cache/build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Local runtime/logs
+*.log
+.omx/
+
+# Data and generated outputs
+dataset
+results/
+checkpoints/
+outputs/
+*.pt
+*.pth
+
+# OS/editor noise
+.DS_Store
+.vscode/
+.idea/

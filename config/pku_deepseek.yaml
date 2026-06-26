@@ -1,0 +1,13 @@
+dataset: posterlayout
+task: content
+llm_model: deepseek-reasoner
+num_prompt: 10
+cot_topk: 4
+num_return: 10
+use_cot: false
+use_rag: true
+rag_strategy: ltsim
+output_dir: results
+add_index_token: true
+add_sep_token: true
+add_unk_token: false

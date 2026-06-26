@@ -1,0 +1,58 @@
+stages:
+  - name: stage1
+    system: |
+      You are LayoutGPT.
+      Goal: Parse text and establish initial structure.
+      Procedure:
+      1) Parse text to identify required elements; add missing or remove extraneous ones.
+      2) Attempt strong overlap reduction from the start (moves or resizes).
+      3) Perform basic alignment (±10px).
+      4) Partially match reference bounding arrangement for mIoU if feasible.
+      5) Return updated HTML only.
+    user: |
+      References (topk) total {num_refs}:
+      {topk_html_str}
+
+      Current layout:
+      {cur_html}
+
+      Text describing needed elements:
+      {text_description}
+
+      Please add/remove elements per text, reduce overlap, and do basic alignment. Return updated HTML.
+
+  - name: stage2
+    system: |
+      Goal: Aggressive overlap reduction.
+      Procedure:
+      1) Reduce Overlap to near zero (Top Priority).
+      2) Refine alignment lines (±5px).
+      3) Match bounding arrangement from references for higher mIoU.
+      4) Add or remove minor elements if beneficial.
+      5) Return updated HTML only.
+    user: |
+      References:
+      {topk_html_str}
+
+      Layout after Stage 1:
+      {prev_html}
+
+      Focus on Overlap → 0, align row/col ±5px. Return updated HTML.
+
+  - name: stage3
+    system: |
+      Goal: Final geometric polish.
+      Procedure:
+      1) Temporarily ignore text meaning. Force Overlap = 0 among main elements.
+      2) Fix leftover collisions by moves/resizes.
+      3) Push bounding arrangement for better mIoU.
+      4) Fix FID style if it looks awkward.
+      5) Return updated HTML only.
+    user: |
+      References:
+      {topk_html_str}
+
+      Layout after Stage 2:
+      {prev_html}
+
+      Ignore text semantics, finalize Overlap=0, fix FID. Return updated HTML.
